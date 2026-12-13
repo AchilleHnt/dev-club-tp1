@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusHelp — Défi pratique</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #1e293b; }
+    header { padding: 22px; background: #7f1d1d; color: white; }
+    main { max-width: 900px; margin: 26px auto; padding: 0 16px; }
+    .bloc { background: white; padding: 22px; margin-bottom: 18px; border-radius: 10px; box-shadow: 0 3px 12px #0000000d; }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, select, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+    textarea { min-height: 85px; resize: vertical; }
+    button { margin-top: 14px; padding: 10px 15px; border: 0; border-radius: 6px; color: white; background: #b91c1c; cursor: pointer; }
+    .carte { border-left: 4px solid #b91c1c; padding: 12px; margin: 12px 0; background: #fff7f7; }
+    .petit { color: #64748b; font-size: .9rem; }
+    .erreur { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CampusHelp — Espace demandes</h1>
+    <p>Défi de refactorisation • Travail en binôme ou trio</p>
+  </header>
+
+  <main>
+    <section class="bloc">
+      <h2>Nouvelle demande étudiante</h2>
+      <form id="f">
+        <label for="n">Nom complet</label>
+        <input id="n" placeholder="Ton nom" required>
+        <label for="m">Adresse e-mail</label>
+        <input id="m" type="email" placeholder="nom@exemple.com" required>
+        <label for="c">Catégorie</label>
+        <select id="c">
+          <option value="Scolarité">Scolarité</option>
+          <option value="Matériel">Matériel</option>
+          <option value="Connexion">Connexion</option>
+          <option value="Autre">Autre</option>
+        </select>
+        <label for="p">Priorité</label>
+        <select id="p">
+          <option value="Normale">Normale</option>
+          <option value="Urgente">Urgente</option>
+        </select>
+        <label for="d">Description du problème</label>
+        <textarea id="d" placeholder="Décris clairement ta demande..." required></textarea>
+        <button type="submit">Enregistrer</button>
+      </form>
+      <p id="retour" aria-live="polite"></p>
+    </section>
+
+    <section class="bloc">
+      <h2>Tableau des demandes</h2>
+      <label for="filtre">Filtrer par catégorie</label>
+      <select id="filtre">
+        <option value="Toutes">Toutes les catégories</option>
+        <option value="Scolarité">Scolarité</option>
+        <option value="Matériel">Matériel</option>
+        <option value="Connexion">Connexion</option>
+        <option value="Autre">Autre</option>
+      </select>
+      <div id="resultats"></div>
+      <p class="petit">Les demandes sont conservées uniquement pendant l'utilisation de la page.</p>
+    </section>
+  </main>
+
+  <script>
+    // CODE À REFACTORISER.
+
+    let trucs = [
+      { id: 1, nom: "Koffi Dossou", mail: "koffi@example.com", categorie: "Connexion", priorite: "Urgente", description: "Je n'arrive pas à accéder au Wi-Fi du campus.", statut: "En attente" },
+      { id: 2, nom: "Sara A.", mail: "sara@example.com", categorie: "Scolarité", priorite: "Normale", description: "Je souhaite obtenir des informations sur mon relevé.", statut: "En attente" },
+      { id: 3, nom: "Junior M.", mail: "junior@example.com", categorie: "Matériel", priorite: "Normale", description: "Un ordinateur de la salle ne démarre plus.", statut: "En attente" }
+    ];
+    let prochain = 4;
+    let formulaire = document.getElementById("f");
+    let sortie = document.getElementById("resultats");
+    let filtre = document.getElementById("filtre");
+    let retour = document.getElementById("retour");
+
+    function dessiner() {
+      sortie.innerHTML = "";
+      let choix = filtre.value;
+      let liste = trucs.filter(function(t) {
+        if (choix === "Toutes") return true;
+        return t.categorie === choix;
+      });
+      if (liste.length === 0) {
+        sortie.textContent = "Aucune demande dans cette catégorie.";
+      }
+      liste.forEach(function(t) {
+        let article = document.createElement("article");
+        article.className = "carte";
+        article.innerHTML = "<strong>" + t.nom + "</strong> — " + t.categorie +
+          "<p>" + t.description + "</p><p class='petit'>Priorité : " + t.priorite +
+          " | Statut : " + t.statut + " | Contact : " + t.mail + "</p>" +
+          "<button onclick='changer(" + t.id + ")'>Marquer comme traitée</button>";
+        sortie.appendChild(article);
+      });
+    }
+
+    function changer(id) {
+      let trouve = trucs.find(function(t) { return t.id === id; });
+      if (trouve) trouve.statut = "Traitée";
+      dessiner();
+    }
+
+    formulaire.addEventListener("submit", function(e) {
+      e.preventDefault();
+      let nom = document.getElementById("n").value.trim();
+      let mail = document.getElementById("m").value.trim();
+      let categorie = document.getElementById("c").value;
+      let priorite = document.getElementById("p").value;
+      let description = document.getElementById("d").value.trim();
+
+      if (!nom || !mail || !description) {
+        retour.textContent = "Tous les champs sont obligatoires.";
+        retour.className = "erreur";
+        return;
+      }
+
+      trucs.push({
+        id: prochain,
+        nom: nom,
+        mail: mail,
+        categorie: categorie,
+        priorite: priorite,
+        description: description,
+        statut: "En attente"
+      });
+      prochain = prochain + 1;
+      formulaire.reset();
+      retour.textContent = "La demande a été enregistrée.";
+      retour.className = "";
+      dessiner();
+    });
+
+    filtre.addEventListener("change", dessiner);
+
+    dessiner();
+  </script>
+</body>
+</html>
