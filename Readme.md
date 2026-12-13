@@ -2,11 +2,7 @@
 
 ## 1. Objectif du défi
 
-Ce projet est un exercice pratique de **refactorisation JavaScript vanilla**. Le code fourni fonctionne, mais il accumule plusieurs « code smells » (mauvaises pratiques) que vous devez identifier et corriger progressivement.
-
-**Règle absolue : ne pas ajouter de framework.** Pas de React, Vue, Angular, jQuery, etc. Vous travaillez uniquement avec les outils natifs du navigateur (HTML, CSS, JavaScript).
-
-Travail en binôme ou trio. Chaque étape doit être testée avant de passer à la suivante.
+Ce projet est un exercice pratique de **refactorisation JavaScript**. Le code fourni fonctionne, mais il accumule plusieurs « code smells » (mauvaises pratiques) que vous devez identifier et corriger progressivement.
 
 ---
 
