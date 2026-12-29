@@ -82,25 +82,54 @@
     let retour = document.getElementById("retour");
 
     function afficherDemandes() {
-      sortie.innerHTML = "";
-      let choix = filtre.value;
-      let liste = demandes.filter(function(t) {
-        if (choix === "Toutes") return true;
-        return t.categorie === choix;
-      });
-      if (liste.length === 0) {
-        sortie.textContent = "Aucune demande dans cette catégorie.";
-      }
-      liste.forEach(function(t) {
-        let article = document.createElement("article");
-        article.className = "carte";
-        article.innerHTML = "<strong>" + t.nom + "</strong> — " + t.categorie +
-          "<p>" + t.description + "</p><p class='petit'>Priorité : " + t.priorite +
-          " | Statut : " + t.statut + " | Contact : " + t.mail + "</p>" +
-          "<button onclick='marquerCommeTraitee(" + t.id + ")'>Marquer comme traitée</button>";
-        sortie.appendChild(article);
-      });
-    }
+  conteneurResultats.textContent = "";
+  let choix = filtre.value;
+
+  let liste = demandes.filter(function(t) {
+    if (choix === "Toutes") return true;
+    return t.categorie === choix;
+  });
+
+  if (liste.length === 0) {
+    conteneurResultats.textContent = "Aucune demande dans cette catégorie.";
+  }
+
+  liste.forEach(function(t) {
+    let article = document.createElement("article");
+    article.className = "carte";
+
+    // Nom de l'étudiant
+    const strong = document.createElement("strong");
+    strong.textContent = t.nom;
+    article.appendChild(strong);
+
+    // Catégorie
+    article.appendChild(
+      document.createTextNode(" — " + t.categorie)
+    );
+
+    // Description
+    const description = document.createElement("p");
+    description.textContent = t.description;
+    article.appendChild(description);
+
+    // Informations complémentaires
+    const informations = document.createElement("p");
+    informations.className = "petit";
+    informations.textContent = "Priorité : " + t.priorite +
+      " | Statut : " + t.statut +
+      " | Contact : " + t.mail;
+    article.appendChild(informations);
+
+    // Bouton de traitement
+    const bouton = document.createElement("button");
+    bouton.textContent = "Marquer comme traitée";
+    bouton.setAttribute("onclick", "marquerCommeTraitee(" + t.id + ")");
+    article.appendChild(bouton);
+
+    conteneurResultats.appendChild(article);
+  });
+}
 
     function marquerCommeTraitee(id) {
       let trouve = demandes.find(function(t) { return t.id === id; });
