@@ -124,7 +124,9 @@
     // Bouton de traitement
     const bouton = document.createElement("button");
     bouton.textContent = "Marquer comme traitée";
-    bouton.setAttribute("onclick", "marquerCommeTraitee(" + t.id + ")");
+    bouton.addEventListener("click", function() {
+  marquerCommeTraitee(t.id);
+  });
     article.appendChild(bouton);
 
     conteneurResultats.appendChild(article);
