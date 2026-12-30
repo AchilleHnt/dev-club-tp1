@@ -162,6 +162,14 @@
       let priorite = document.getElementById("p").value;
       let description = document.getElementById("d").value.trim();
 
+      const formatEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!formatEmail.test(mail)) {
+        retour.textContent = "Veuillez saisir une adresse e-mail valide.";
+        retour.className = "erreur";
+        return;
+      }
+
       if (!nom || !mail || !description) {
         retour.textContent = "Tous les champs sont obligatoires.";
         retour.className = "erreur";
