@@ -81,55 +81,70 @@
     let filtre = document.getElementById("filtre");
     let retour = document.getElementById("retour");
 
+
+    function obtenirDemandesFiltrees() {
+  const choix = filtre.value;
+
+  return demandes.filter(function(demande) {
+    if (choix === "Toutes") return true;
+    return demande.categorie === choix;
+  });
+}
+
+  function creerCarteDemande(demande) {
+  const article = document.createElement("article");
+  article.className = "carte";
+
+  // Nom de l'étudiant
+  const strong = document.createElement("strong");
+  strong.textContent = demande.nom;
+  article.appendChild(strong);
+
+  // Catégorie
+  article.appendChild(
+    document.createTextNode(" — " + demande.categorie)
+  );
+
+  // Description
+  const description = document.createElement("p");
+  description.textContent = demande.description;
+  article.appendChild(description);
+
+  // Informations complémentaires
+  const informations = document.createElement("p");
+  informations.className = "petit";
+  informations.textContent = "Priorité : " + demande.priorite +
+    " | Statut : " + demande.statut +
+    " | Contact : " + demande.mail;
+  article.appendChild(informations);
+
+  // Bouton de traitement
+  const bouton = document.createElement("button");
+  bouton.textContent = "Marquer comme traitée";
+
+  bouton.addEventListener("click", function() {
+    marquerCommeTraitee(demande.id);
+  });
+
+  article.appendChild(bouton);
+
+  return article;
+}
+
     function afficherDemandes() {
   conteneurResultats.textContent = "";
-  let choix = filtre.value;
 
-  let liste = demandes.filter(function(t) {
-    if (choix === "Toutes") return true;
-    return t.categorie === choix;
-  });
+  const liste = obtenirDemandesFiltrees();
 
   if (liste.length === 0) {
-    conteneurResultats.textContent = "Aucune demande dans cette catégorie.";
+    conteneurResultats.textContent =
+      "Aucune demande dans cette catégorie.";
+    return;
   }
 
-  liste.forEach(function(t) {
-    let article = document.createElement("article");
-    article.className = "carte";
-
-    // Nom de l'étudiant
-    const strong = document.createElement("strong");
-    strong.textContent = t.nom;
-    article.appendChild(strong);
-
-    // Catégorie
-    article.appendChild(
-      document.createTextNode(" — " + t.categorie)
-    );
-
-    // Description
-    const description = document.createElement("p");
-    description.textContent = t.description;
-    article.appendChild(description);
-
-    // Informations complémentaires
-    const informations = document.createElement("p");
-    informations.className = "petit";
-    informations.textContent = "Priorité : " + t.priorite +
-      " | Statut : " + t.statut +
-      " | Contact : " + t.mail;
-    article.appendChild(informations);
-
-    // Bouton de traitement
-    const bouton = document.createElement("button");
-    bouton.textContent = "Marquer comme traitée";
-    bouton.addEventListener("click", function() {
-  marquerCommeTraitee(t.id);
-  });
-    article.appendChild(bouton);
-
-    conteneurResultats.appendChild(article);
+  liste.forEach(function(demande) {
+    const carte = creerCarteDemande(demande);
+    conteneurResultats.appendChild(carte);
   });
 }
 
